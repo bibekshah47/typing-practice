@@ -1,0 +1,256 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Typing practice</title>
+<meta name="claude:search" content="A typing practice website and touch typing tutor for beginners. It starts with A S D F, then the rest of the home row, the top QWERTY row and the bottom ZXCV row, and unlocks words, capitals, numbers, sentences, code and a one-minute speed test. Yellow page with a large on-screen keyboard coloured by finger, hands that show which finger to use, stars, accuracy and speed. Similar to a keyboard trainer or typing game.">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<link href="https://fonts.googleapis.com/css2?family=Rubik:wght@400;500;700;800&family=Spline+Sans+Mono:wght@500&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#ffd53d,#221d33);--ink:light-dark(#211a35,#fff4cf);--card:light-dark(#fffdf4,#322b49);--soft:light-dark(#5c5069,#c9bfdc);--line:light-dark(#211a3526,#fff4cf2b);--case:light-dark(#2b2342,#120e1e);--act:light-dark(#d6224a,#ff6f8d);--on:light-dark(#fff,#211a35);--p:#ff9fb2;--r:#ffbd70;--m:#86dca6;--i:#83caff;--j:#c3b1ff;--t:#e8e2d2}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 Rubik,system-ui,sans-serif;overflow-x:clip}
+main,header{max-width:1040px;margin:auto;padding-inline:max(16px,4vw)}
+h1,h2,h3,p{margin:0}h1{font-size:clamp(24px,4vw,34px);font-weight:800;line-height:1.05}h2{font-size:clamp(26px,4vw,36px);font-weight:800;line-height:1.05}
+button{font:500 16px Rubik,system-ui,sans-serif;color:inherit;min-height:44px;padding:0 16px;border:2px solid var(--ink);border-radius:12px;background:none;cursor:pointer}
+button.main{background:var(--act);border-color:var(--act);color:var(--on);font-weight:700}
+button:focus-visible,input:focus-visible{outline:3px solid var(--act);outline-offset:3px}
+[hidden]{display:none!important}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<style>
+header{display:flex;flex-wrap:wrap;gap:8px 20px;align-items:center;justify-content:space-between;padding-block:18px 10px}
+header label{display:flex;gap:8px;align-items:center;min-height:44px;cursor:pointer}header input{width:20px;height:20px;accent-color:var(--act)}
+.top{display:flex;flex-wrap:wrap;gap:6px 24px;align-items:end;justify-content:space-between;margin-bottom:10px}
+.top h2{font-size:clamp(20px,3vw,26px)}.top p{max-width:60ch}
+.stats{display:flex;gap:20px}.stats div{font-size:14px}.stats b{display:block;font-size:24px;line-height:1.1;font-variant-numeric:tabular-nums}
+#pad{position:relative;background:var(--card);border-radius:20px;padding:20px clamp(16px,3vw,30px);min-height:172px;cursor:text;overflow:hidden}
+#bar{position:absolute;left:0;top:0;height:6px;width:0;background:var(--act);transition:width .12s}
+#txt{font:500 clamp(23px,3.6vw,31px)/1.65 'Spline Sans Mono',ui-monospace,monospace;height:4.95em;overflow:hidden;position:relative}
+#txt .w{display:inline-block;white-space:pre}
+#txt i{font-style:normal;border-radius:6px;padding-block:3px}#txt .ok{opacity:.42}#txt .cur{background:var(--ink);color:var(--card)}#txt .bad{background:var(--act);color:var(--on)}
+#box{position:absolute;left:16px;top:16px;width:1px;height:1px;opacity:0;border:0;padding:0;font-size:16px}
+#note{position:absolute;right:16px;bottom:10px;font-size:14px;font-weight:500;background:var(--ink);color:var(--card);border-radius:8px;padding:3px 10px}
+#done{display:grid;gap:12px;align-content:center;min-height:132px}#done .row{display:flex;flex-wrap:wrap;gap:10px;align-items:center}
+.stars{font-size:32px;line-height:1;letter-spacing:3px;color:var(--act)}
+</style>
+<header><h1>Typing practice</h1><label><input type="checkbox" id="showkb" checked>Show keyboard</label></header>
+<main>
+<section aria-label="Practice">
+<div class="top"><div><h2 id="name">A S D F</h2><p id="tip">Rest your left hand on these four keys. Press the key that lights up.</p></div>
+<div class="stats"><div><b id="acc">–</b>accuracy</div><div><b id="wpm">–</b>words a min</div><div id="tbox" hidden><b id="left">60</b>seconds</div></div></div>
+<div id="pad"><div id="bar"></div>
+<input id="box" aria-label="Type here" autocomplete="off" autocapitalize="off" autocorrect="off" spellcheck="false">
+<div id="txt"></div><div id="note" hidden></div><div id="done" hidden aria-live="polite"></div></div>
+</section>
+<style>
+#kb{margin-top:16px;background:var(--case);border-radius:20px;padding:clamp(7px,1.6vw,16px);display:grid;gap:clamp(3px,.7vw,7px);container-type:inline-size;box-shadow:0 7px 0 #0003}
+#kb .r{display:flex;gap:clamp(2px,.7vw,7px)}
+.k{flex:1 1 0;height:clamp(32px,6.6cqw,54px);border-radius:clamp(5px,1cqw,10px);background:#4b4166;color:#d5cce6;display:grid;place-content:center;font-weight:700;font-size:clamp(13px,2.2cqw,20px);position:relative;box-shadow:0 3px 0 #0006;overflow:hidden;transition:transform .08s}
+.k.mod{font-size:13px;font-weight:500}
+.k.use{background:var(--f);color:#211a35}
+.k.next{background:#fff;color:#211a35;transform:translateY(2px);box-shadow:0 0 0 clamp(2px,.5cqw,4px) var(--f);overflow:visible;z-index:1}
+.k.oops{background:#e3274f;color:#fff}
+.k.bump::after{content:"";position:absolute;left:32%;right:32%;bottom:5px;height:3px;border-radius:2px;background:currentColor}
+.cue{display:flex;flex-wrap:wrap;gap:6px 26px;align-items:center;justify-content:center;padding:18px 0 34px}
+.cue p{font-size:19px;min-width:240px}.cue p b{font-weight:800}#hands{width:min(330px,100%);height:auto}
+#hands .fi{fill:var(--card);stroke:var(--ink);stroke-width:3}#hands .pa{fill:var(--card)}
+@media(max-width:600px){.k.mod{font-size:0}.cue p{text-align:center}}
+</style>
+<div id="kbwrap"><div id="kb" aria-hidden="true"></div>
+<div class="cue"><svg id="hands" viewBox="0 0 440 140" aria-hidden="true"></svg><p id="cue"></p></div></div>
+</main>
+<style>
+#learn{background:var(--card)}#learn>div,#mine>div{max-width:1040px;margin:auto;padding:clamp(32px,5vw,56px) max(16px,4vw)}
+#learn h2+p,#mine h2+p{margin-top:8px;max-width:62ch}
+.stage{margin-top:26px}.stage h3{font-size:20px;font-weight:700}.stage p{color:var(--soft)}
+.ls{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,218px),1fr));gap:10px;margin-top:10px}
+.ls button{display:flex;justify-content:space-between;align-items:center;gap:8px;text-align:left;min-height:58px;background:var(--bg);border-color:transparent}
+.ls button.lock{background:none;border:2px dashed var(--line);color:var(--soft)}.ls button[aria-current=true]{border-color:var(--ink)}
+.ls small{font-size:14px;white-space:nowrap;font-weight:500}
+#ask{margin-top:18px;padding:14px 16px;border-radius:12px;background:var(--bg);display:flex;flex-wrap:wrap;gap:10px;align-items:center}
+.nums{display:flex;flex-wrap:wrap;gap:14px 48px;margin:22px 0}.nums b{display:block;font-size:clamp(38px,6vw,56px);font-weight:800;line-height:1}
+.two{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,300px),1fr));gap:28px}.two h3{font-size:20px}
+#runs{display:flex;align-items:end;gap:5px;height:150px;margin-top:12px}#runs div{flex:1;max-width:44px;text-align:center;font-size:13px}#runs span{display:block;background:var(--act);border-radius:5px 5px 0 0}
+#weak{display:flex;flex-wrap:wrap;gap:8px;margin:12px 0}#weak span{background:var(--card);border-radius:10px;padding:8px 12px}#weak b{font-size:20px;margin-right:6px}
+.foot{display:flex;flex-wrap:wrap;gap:10px 20px;align-items:center;justify-content:space-between;margin-top:30px;border-top:2px solid var(--line);padding-top:16px}
+</style>
+<section id="learn"><div><h2>Your lessons</h2><p>Pass a lesson to open the next one. In the beginner lessons only accuracy counts, so go slowly.</p><div id="stages"></div><div id="ask" hidden></div></div></section>
+<section id="mine"><div><h2>Your progress</h2><div class="nums" id="nums"></div>
+<div class="two"><div><h3>Speed in your last lessons</h3><div id="runs"></div></div><div><h3>Keys to work on</h3><div id="weak"></div><button id="weakgo" hidden>Practice these keys</button></div></div>
+<div class="foot"><span id="saved">Progress is saved in this browser.</span><button id="reset">Start over</button></div></div></section>
+<script>
+{
+const $=id=>document.getElementById(id),esc=s=>String(s).replace(/[&<>"']/g,c=>'&#'+c.charCodeAt(0)+';');
+const pick=a=>a[Math.random()*a.length|0],shuf=a=>a.map(x=>[Math.random(),x]).sort((x,y)=>x[0]-y[0]).map(x=>x[1]);
+
+/* ---------- words and sentences ---------- */
+const WORDS=('as ask dad sad lad fad gas sag had has hall fall half glass flash flag salad dash shall all add ash gash slash flask glad lash '+
+'the we you are her his out our your were there they write quite type tree true power paper water post street party quiet sister other after later great play stay where right light yes try pretty hello world letter story first happy people '+
+'and can but not man men box van zoo come back move never number seven city cat bag verb mix next exam even begin become between maybe because cup club zebra lazy brown jump fox vote value voice music many money month much number know now down clean close cave brave climb '+
+'about think thing would could make like time just him take person into year good some them see than then look only over also use two how work well way want new any these give day most us home school friend morning night small large always again under house learn book read music').split(' ');
+const ALL=[...new Set(WORDS)];
+const from=k=>ALL.filter(w=>[...w].every(c=>k.includes(c)));
+const NAMES='Anna Brian Carlos Diana Emma Frank Grace Henry Ivy James Kate Liam Maya Nina Oscar Paul Quinn Rosa Sam Tina Uma Victor Wendy Zoe Monday Friday April June Paris Texas India Japan'.split(' ');
+const SENT=['The cat sat by the window.','I like to read before bed.','We will meet after lunch today.','She made a big bowl of soup.','Please close the door behind you.','My friend lives near the park.','The train comes at six every day.','He found a small key on the floor.','It may rain later this evening.','Good work takes time and care.','They walked home in the snow.','Can you help me with this box?','A little practice each day is enough.','The coffee is hot, so drink it slowly.'];
+const PUNC=['"Are you ready?" she asked.','Bring these: a pen, a book, and a map.',"It's late; let's go home now.",'Wait! Don\'t forget your keys.','The store (on Main Street) is open.','Well-made tools last a long time.','"Yes," he said, "I\'ll be there."','Is it 5:30 already? We\'re late!'];
+const PARA=['Learning to type is like learning to ride a bike. At first you think about every move. After some practice, your hands know where to go, and you can think about your ideas and not about the keys.',
+'The small shop on the corner opens at seven. By then there is already a short line outside. People come for warm bread, but many of them stay to talk with the owner, who knows everyone by name.',
+'When you get stuck on a hard problem, take a short walk. Your mind keeps working while you rest. Many people find the answer on the way back, long before they sit down at the desk again.',
+'A garden teaches you to wait. You plant a seed, give it water, and for many days nothing seems to happen. Then one morning there is a tiny green leaf, and all the waiting makes sense.'];
+const CODE=['for (let i = 0; i < 10; i++) { sum += i; }','if (score >= 90) { grade = "A"; }','const names = ["Ana", "Ben", "Cy"];','def add(a, b): return a + b','SELECT name, age FROM users WHERE age > 18;','while (x != 0) { x = x - 1; }','print("Hello, " + name + "!")','return items.filter(n => n % 2 === 0);','git commit -m "fix login bug"','<a href="#home">Home</a>'];
+
+/* ---------- lessons ---------- */
+const HOME="asdfghjkl;",TOP="qwertyuiop",LET='abcdefghijklmnopqrstuvwxyz';
+const drill=(fresh,old='')=>()=>{const f=[...fresh],o=[...old],g=[];
+  f.forEach(c=>g.push(c+c+c));for(let i=0;i<f.length-1;i+=2)g.push(f[i]+f[i+1]+f[i]+f[i+1]);
+  for(let i=0;i<9;i++){let s='';const n=3+(i%2);while(s.length<n){const c=o.length&&Math.random()<.35?pick(o):pick(f);if(!s.endsWith(c+c))s+=c}g.push(s)}return g.join(' ')};
+const words=(keys,n,must)=>()=>{let a=from(keys);if(must)a=a.filter(w=>[...w].some(c=>must.includes(c)));let o=[];while(o.length<n)o=o.concat(shuf(a));return o.slice(0,n).join(' ')};
+const STAGES=[
+['Beginner: home row','Your fingers rest here. Everything starts from this row.',[
+ {id:'asdf',n:'A S D F',tip:'Rest your left hand on these four keys. Press the key that lights up.',g:drill('asdf')},
+ {id:'jkl',n:'J K L ;',tip:'Now the right hand. Your pointer finger sits on J, which has a small bump.',g:drill('jkl;')},
+ {id:'gh',n:'G H',tip:'Move a pointer finger one key toward the middle, then bring it back home.',g:drill('gh','asdfjkl;')},
+ {id:'homew',n:'Home row words',tip:'Real words using only the home row. Try not to look down.',g:words(HOME,14)}]],
+['Beginner: top row (QWERTY)','Reach up, press, and come back to the home row.',[
+ {id:'qwert',n:'Q W E R T',tip:'Reach up with the left hand. Each finger goes up from its home key.',g:drill('qwert','asdf')},
+ {id:'yuiop',n:'Y U I O P',tip:'Reach up with the right hand. Your pointer finger does both Y and U.',g:drill('yuiop','jkl')},
+ {id:'topw',n:'Top row words',tip:'Words from the top row and the home row together.',g:words(HOME+TOP,14,TOP)}]],
+['Beginner: bottom row (ZXCV)','Curl your fingers down, then come back home.',[
+ {id:'zxcvb',n:'Z X C V B',tip:'Curl the left hand down. Your pointer finger does both V and B.',g:drill('zxcvb','asdf')},
+ {id:'nm',n:'N M , .',tip:'Curl the right hand down. Your pointer finger does both N and M.',g:drill('nm,.','jkl')},
+ {id:'allw',n:'All letters',tip:'You now know every letter. Here are words from all three rows.',g:words(LET,16,'zxcvbnm')}]],
+['Intermediate','Real writing. Now a small speed goal joins accuracy.',[
+ {id:'common',n:'Common words',tip:'Words you type every day. Keep an even rhythm.',g:words(LET,24),acc:90,wpm:12},
+ {id:'caps',n:'Capital letters',tip:'Hold Shift with one hand and press the letter with the other.',g:()=>shuf(NAMES).slice(0,14).join(' '),acc:90,wpm:10},
+ {id:'nums',n:'Numbers',tip:'The number row is a long reach. Go slowly and come back home each time.',g:()=>{const a=[...'1234567890'].map(c=>c+c);for(let i=0;i<12;i++)a.push(String(10+Math.random()*(i%2?89:989)|0));return a.join(' ')},acc:88,wpm:8},
+ {id:'sent',n:'Short sentences',tip:'Capitals, commas and full stops all together.',g:()=>shuf(SENT).slice(0,4).join(' '),acc:90,wpm:15}]],
+['Advanced','Longer text, symbols and speed.',[
+ {id:'punc',n:'Punctuation',tip:'Quotes, brackets and question marks. Most of them use your right little finger.',g:()=>shuf(PUNC).slice(0,4).join(' '),acc:90,wpm:18},
+ {id:'para',n:'Paragraphs',tip:'Read one or two words ahead of your fingers.',g:()=>pick(PARA),acc:93,wpm:25},
+ {id:'code',n:'Code',tip:'Real lines of code, full of symbols.',g:()=>shuf(CODE).slice(0,4).join(' '),acc:90,wpm:18},
+ {id:'test',n:'One minute test',tip:'Type as much as you can in 60 seconds. The clock starts on your first key.',g:words(LET,150),acc:93,wpm:35,time:60}]]];
+const LES=STAGES.flatMap(s=>s[2]);LES.forEach(l=>{l.acc??=85;l.wpm??=0});
+
+/* ---------- saved progress ---------- */
+const KEY='typing-practice-1',blank=()=>({epoch:0,stars:{},best:0,keys:{},hist:[],open:{},kb:true});
+const fix=x=>{const b=blank();for(const k in b)if(x&&typeof x[k]===typeof b[k]&&x[k]!==null)b[k]=x[k];b.hist=Array.isArray(b.hist)?b.hist:[];return JSON.parse(JSON.stringify(b))};
+const merge=(a,b)=>{a=fix(a);b=fix(b);if(a.epoch!==b.epoch)return a.epoch>b.epoch?a:b;
+  for(const k in b.stars)a.stars[k]=Math.max(a.stars[k]??0,b.stars[k]);
+  for(const k in b.keys){const p=a.keys[k]||[0,0],q=b.keys[k];a.keys[k]=p[0]+p[1]>=q[0]+q[1]?p:q}
+  Object.assign(a.open,b.open);a.best=Math.max(a.best,b.best);
+  const h={};[...b.hist,...a.hist].forEach(r=>h[r.t]=r);a.hist=Object.values(h).sort((x,y)=>x.t-y.t).slice(-30);return a};
+let P=blank(),doc=null,busy=false,dirty=false;
+try{P=fix(JSON.parse(localStorage.getItem(KEY)))}catch{}
+const push=async()=>{if(!doc)return;if(busy){dirty=true;return}busy=true;
+  try{await doc.set(fix(P));$('saved').textContent='Progress is saved to your Claude account.'}catch{$('saved').textContent='Progress is saved in this browser only.'}
+  busy=false;if(dirty){dirty=false;push()}};
+const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(P))}catch{}push()};
+
+/* ---------- keyboard and hands ---------- */
+const ROWS=[['`1234567890-=',0,['Delete',2]],['qwertyuiop[]\\',['Tab',1.5],0],["asdfghjkl;'",['Caps',1.8],['Enter',2.2]],['zxcvbnm,./',['Shift',2.3],['Shift',2.7]]];
+const SHIFT={'~':'`','!':'1','@':'2','#':'3','$':'4','%':'5','^':'6','&':'7','*':'8','(':'9',')':'0','_':'-','+':'=','{':'[','}':']','|':'\\',':':';','"':"'",'<':',','>':'.','?':'/'};
+const GROUP=['`1qaz','2wsx','3edc','45rtfgvb',' ','67yuhjnm','8ik,','9ol.'],COL=['p','r','m','i','t','j','m','r','p'];
+const FN=['left little finger','left ring finger','left middle finger','left pointer finger','thumb','right pointer finger','right middle finger','right ring finger','right little finger'];
+const base=c=>SHIFT[c]||c.toLowerCase(),finger=c=>{const i=GROUP.findIndex(g=>g.includes(base(c)));return i<0?8:i},shifted=c=>c in SHIFT||c!==c.toLowerCase();
+const mod=(m,side)=>m?`<div class="k mod" ${m[0]==='Shift'?`data-s="${side}"`:''} style="flex-grow:${m[1]};--f:var(--p)">${m[0]}</div>`:'';
+$('kb').innerHTML=ROWS.map(([s,a,b])=>`<div class="r">${mod(a,'l')}${[...s].map(c=>`<div class="k${'fj'.includes(c)?' bump':''}" data-k="${esc(c)}" style="--f:var(--${COL[finger(c)]})">${esc(c.toUpperCase())}</div>`).join('')}${mod(b,'r')}</div>`).join('')+`<div class="r"><div class="k mod" style="flex-grow:3.5;visibility:hidden"></div><div class="k mod" data-k=" " style="flex-grow:7;--f:var(--t)">Space</div><div class="k mod" style="flex-grow:3.5;visibility:hidden"></div></div>`;
+const KEYS={};document.querySelectorAll('[data-k]').forEach(e=>KEYS[e.dataset.k]=e);
+const SH={l:document.querySelector('[data-s=l]'),r:document.querySelector('[data-s=r]')};
+const hand=o=>[[14,46],[54,20],[94,8],[134,22]].map(([x,y],i)=>`<rect class="fi" data-f="${o?8-i:i}" x="${x}" y="${y}" width="32" height="${112-y}" rx="16"/>`).join('')+`<rect class="fi" data-f="4" x="150" y="76" width="30" height="62" rx="15" transform="rotate(38 165 120)"/><path d="M14 92V120Q14 138 34 138H146Q166 138 166 120V92" class="fi"/><rect class="pa" x="16" y="86" width="148" height="14"/>`;
+$('hands').innerHTML=`<g>${hand(0)}</g><g transform="translate(440 0) scale(-1 1)">${hand(1)}</g>`;
+const FING=[...document.querySelectorAll('[data-f]')];
+
+/* ---------- running a lesson ---------- */
+let L=LES[0],text='',pos=0,hits=0,miss=0,bad=false,ms=0,last=0,t0=0,done=false,slips={},spans=[],tick=0;
+const WEAK={id:'weak',n:'Your tricky keys',tip:'Extra practice on the keys you miss most.',acc:85,wpm:0};
+const isOpen=i=>i===0||P.open[LES[i].id]||LES[i-1].id in P.stars||LES[i].id in P.stars;
+const weakKeys=()=>Object.entries(P.keys).filter(([k,v])=>k.length===1&&k!==' '&&v[1]>=2&&v[1]/(v[0]+v[1])>.04).sort((a,b)=>b[1][1]/(b[1][0]+b[1][1])-a[1][1]/(a[1][0]+a[1][1])).slice(0,6);
+const wpm=()=>{const t=L.time&&done?L.time*1000:ms;return t>1500?Math.round(pos/5/(t/60000)):0},acc=()=>hits+miss?Math.floor(100*hits/(hits+miss)):0;
+function stats(){$('acc').textContent=hits+miss?acc()+'%':'–';$('wpm').textContent=wpm()||'–';$('bar').style.width=(L.time?(t0?Math.min(100,(Date.now()-t0)/L.time/10):0):100*pos/text.length)+'%'}
+function light(){
+  document.querySelectorAll('.k.next').forEach(e=>e.classList.remove('next'));FING.forEach(e=>e.style.fill='');
+  if(done){$('cue').textContent='';return}
+  const c=text[pos],f=finger(c),s=shifted(c),side=f<4?'r':'l';KEYS[base(c)]?.classList.add('next');
+  const on=[f];if(s){SH[side].classList.add('next');on.push(side==='l'?0:8)}
+  FING.forEach(e=>{if(on.includes(+e.dataset.f))e.style.fill=`var(--${COL[+e.dataset.f]})`});
+  $('cue').innerHTML=`Press <b>${c===' '?'Space':esc(/[a-z]/.test(c)?c.toUpperCase():c)}</b> with your ${FN[f]}${s?`, and hold <b>Shift</b> with your ${side==='l'?'left':'right'} little finger`:''}.`}
+function mark(){const e=spans[pos];if(e){e.className=bad?'bad':'cur';const y=e.offsetTop,h=e.parentElement.offsetHeight;$('txt').scrollTop=Math.max(0,e.parentElement.offsetTop-h)}}
+function draw(){spans=[];const b=$('txt');b.textContent='';
+  text.split(/(?<= )/).forEach(w=>{const s=document.createElement('span');s.className='w';for(const c of w){const i=document.createElement('i');i.textContent=c;s.append(i);spans.push(i)}b.append(s)});
+  for(let i=0;i<pos;i++)spans[i].className='ok'}
+function start(l,keep){
+  L=l;if(!keep){text=l.g();pos=hits=miss=ms=last=t0=0;bad=false;slips={}}done=false;clearInterval(tick);
+  $('name').textContent=l.n;$('tip').textContent=l.tip+(l.wpm?` Goal: ${l.acc}% accuracy and ${l.wpm} words a minute.`:'');
+  $('tbox').hidden=!l.time;$('left').textContent=l.time||'';$('txt').hidden=false;$('done').hidden=true;$('note').hidden=true;$('box').value='';
+  const used=new Set([...text].map(base));for(const k in KEYS)KEYS[k].classList.toggle('use',used.has(k));
+  const sh=[...text].some(shifted);SH.l.classList.toggle('use',sh);SH.r.classList.toggle('use',sh);
+  draw();mark();light();stats();lessons();$('box').focus({preventScroll:true});focusNote()}
+function hit(c){
+  if(done)return;const now=Date.now();
+  if(!t0){t0=now;if(L.time)tick=setInterval(()=>{const r=L.time-(Date.now()-t0)/1000;$('left').textContent=Math.max(0,Math.ceil(r));stats();if(r<=0)finish()},200)}
+  else ms+=Math.min(now-last,4000);last=now;
+  const want=text[pos],k=base(want),rec=P.keys[k]??=[0,0];
+  if(c===want){if(!bad)rec[0]++;hits++;bad=false;spans[pos].className='ok';pos++;$('note').hidden=true;if(pos>=text.length)return finish();mark();light()}
+  else{miss++;if(!bad){rec[1]++;slips[k]=(slips[k]||0)+1}bad=true;mark();const e=KEYS[base(c)];if(e){e.classList.add('oops');setTimeout(()=>e.classList.remove('oops'),220)}
+    if(c.toLowerCase()===want.toLowerCase())say(shifted(want)?'Hold Shift for this one':'Check that Caps Lock is off')}
+  stats()}
+const say=s=>{$('note').textContent=s;$('note').hidden=false};
+function finish(){
+  done=true;clearInterval(tick);const a=acc(),w=wpm(),pass=a>=L.acc&&w>=L.wpm,st=pass?1+(a>=95)+(a>=98&&w>=Math.max(15,L.wpm*1.3)):0,i=LES.indexOf(L);
+  const first=pass&&i>=0&&!(L.id in P.stars);if(pass&&i>=0)P.stars[L.id]=Math.max(P.stars[L.id]||0,st);
+  if(a>=80)P.best=Math.max(P.best,w);P.hist=[...P.hist,{t:Date.now(),w,a}].slice(-30);save();
+  const nx=pass&&i>=0?LES[i+1]:null,bads=Object.keys(slips).sort((x,y)=>slips[y]-slips[x]).slice(0,4).map(k=>k===' '?'Space':k.toUpperCase());
+  const why=pass?(nx?(first?`Your next lesson is open: ${nx.n}`:'Well done.'):i<0?'Good practice. Come back to your lessons when you are ready.':'That was the last lesson. You finished the whole course!'):a<L.acc?`You need ${L.acc}% accuracy to pass. Slow down a little and try again.`:`Your accuracy is good. You need ${L.wpm} words a minute to pass.`;
+  $('txt').hidden=true;$('done').hidden=false;$('note').hidden=true;
+  $('done').innerHTML=`<div class="row">${pass?`<span class="stars" role="img" aria-label="${st} of 3 stars">${'★'.repeat(st)}${'☆'.repeat(3-st)}</span>`:''}<h2>${pass?'Lesson passed':'Almost there'}</h2></div><p>${a}% accuracy, ${w} words a minute. ${esc(why)}${bads.length?`<br>Keys you missed: <b>${esc(bads.join('  '))}</b>`:''}</p><div class="row">${nx?'<button class="main" id="next">Next lesson</button>':''}<button id="again" class="${nx?'':'main'}">${pass?'Do it again':'Try again'}</button></div>`;
+  $('again').onclick=()=>start(L);if(nx)$('next').onclick=()=>start(nx);
+  setTimeout(()=>{if(done)($('next')||$('again'))?.focus({preventScroll:true})},700);
+  stats();light();lessons();mine()}
+function focusNote(){if(!done&&document.activeElement!==$('box'))say('Click here to type');else if($('note').textContent==='Click here to type')$('note').hidden=true}
+
+/* ---------- lessons list and progress ---------- */
+function lessons(){
+  $('stages').innerHTML=STAGES.map(([h,p,ls])=>`<div class="stage"><h3>${h}</h3><p>${p}</p><div class="ls">${ls.map(l=>{const i=LES.indexOf(l),o=isOpen(i),s=P.stars[l.id];return `<button data-l="${i}" class="${o?'':'lock'}" aria-current="${l===L}"><span>${esc(l.n)}</span><small>${s?'★'.repeat(s)+'☆'.repeat(3-s):o?'Start':'Locked'}</small></button>`}).join('')}</div></div>`).join('')}
+function mine(){
+  const n=LES.filter(l=>l.id in P.stars).length,s=LES.reduce((a,l)=>a+(P.stars[l.id]||0),0),h=P.hist.slice(-12),mx=Math.max(10,...h.map(r=>r.w));
+  $('nums').innerHTML=`<div><b>${n} / ${LES.length}</b>lessons passed</div><div><b>${s} / ${LES.length*3}</b>stars</div><div><b>${+P.best||0}</b>best words a minute</div>`;
+  $('runs').innerHTML=h.length?h.map(r=>`<div>${+r.w}<span style="height:${Math.max(4,+r.w/mx*120)}px"></span></div>`).join(''):'<p>Finish a lesson and your speed shows here.</p>';$('runs').style.height=h.length?'':'auto';
+  const k=weakKeys();$('weak').innerHTML=k.length?k.map(([c,v])=>`<span><b>${esc(c.toUpperCase())}</b>${Math.round(100*v[0]/(v[0]+v[1]))}% right</span>`).join(''):'<p>No tricky keys yet. Keys you miss often show here.</p>';$('weakgo').hidden=!k.length}
+const go=l=>{$('ask').hidden=true;start(l);scrollTo({top:0,behavior:matchMedia('(prefers-reduced-motion:reduce)').matches?'auto':'smooth'})};
+$('stages').onclick=e=>{const b=e.target.closest('[data-l]');if(!b)return;const i=+b.dataset.l,l=LES[i];if(isOpen(i))return go(l);
+  $('ask').hidden=false;$('ask').innerHTML=`<span>${esc(l.n)} opens after you pass ${esc(LES[i-1].n)}. Already know this part?</span><button id="any">Open it anyway</button>`;$('any').onclick=()=>{P.open[l.id]=true;save();go(l)};$('any').focus()};
+WEAK.g=()=>{const k=weakKeys().map(x=>x[0]);return drill(k.length?k.join(''):'asdf',HOME.slice(0,4)+'jkl')()};
+$('weakgo').onclick=()=>go(WEAK);
+let arm=0;$('reset').onclick=()=>{if(!arm){$('reset').textContent='Press again to erase all progress';arm=setTimeout(()=>{arm=0;$('reset').textContent='Start over'},4000);return}
+  clearTimeout(arm);arm=0;$('reset').textContent='Start over';P={...blank(),epoch:Date.now(),kb:P.kb};save();mine();go(LES[0])};
+const kb=()=>{$('showkb').checked=P.kb;$('kbwrap').hidden=!P.kb};
+$('showkb').onchange=()=>{P.kb=$('showkb').checked;kb();save();if(!done)$('box').focus({preventScroll:true})};
+
+/* ---------- typing input: real keyboards use keydown, phones use input ---------- */
+addEventListener('keydown',e=>{
+  if(e.ctrlKey&&!e.getModifierState('AltGraph')||e.metaKey||e.isComposing)return;
+  if(e.key==='Escape'){e.preventDefault();return start(L)}
+  const t=e.target;if(t!==$('box')&&(t.closest?.('button,label,input')&&(e.key===' '||e.key==='Enter')))return;
+  if(e.key.length!==1||done)return;e.preventDefault();if(e.repeat)return;if(t!==$('box'))$('box').focus({preventScroll:true});hit(e.key)});
+$('box').addEventListener('input',()=>{const v=$('box').value.replace(/[‘’]/g,"'").replace(/[“”]/g,'"');$('box').value='';for(const c of v)hit(c)});
+$('box').addEventListener('focus',focusNote);$('box').addEventListener('blur',()=>setTimeout(focusNote,50));addEventListener('blur',()=>{if(!done)say('Click here to type')});addEventListener('focus',()=>{if(!done)$('box').focus({preventScroll:true});focusNote()});
+$('pad').onclick=e=>{if(!done)$('box').focus({preventScroll:true})};
+addEventListener('resize',()=>{if(!done)mark()});
+
+/* ---------- begin ---------- */
+const next=()=>LES.find((l,i)=>isOpen(i)&&!(l.id in P.stars))||LES[LES.length-1];
+const boot=d=>{kb();const l=d&&[...LES,WEAK].find(x=>x.id===d.id);
+  if(l&&d.text&&!l.time&&d.pos<d.text.length){({text,pos,hits,miss,ms}=d);t0=pos?1:0;last=Date.now();start(l,true)}else start(l||next());mine()};
+const hot=window.claude?.hot;hot?.snapshot?.(()=>({id:L.id,text:done?'':text,pos,hits,miss,ms}));
+if(hot?.ready)hot.ready(boot);else boot(hot?.data);
+(async()=>{try{const [db,user]=await Promise.all([claude.use('db'),claude.use('user')]);if(!db||!user)return;const id=await user.id();if(!id)return;
+  const d=db.doc('data/users/'+id+'/progress'),s=await d.get();if(!s.exists&&s.metadata?.fromCache)return;
+  const had=JSON.stringify(P.stars);if(s.exists)P=merge(P,s.data());doc=d;save();kb();lessons();mine();if(!t0&&!done&&had!==JSON.stringify(P.stars))start(next())}catch{}})();
+}
+</script>
+</body>
+</html>
